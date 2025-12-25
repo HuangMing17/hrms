@@ -1,0 +1,111 @@
+server:
+  port: 8089
+
+spring:
+  application:
+    name: notification-service
+  profiles:
+    active: dev
+  datasource:
+    url: jdbc:postgresql://localhost:5439/hrms_notification_db
+    username: ${DB_USERNAME:hrms_user}
+    password: ${DB_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+    show-sql: false
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USERNAME:guest}
+    password: ${RABBITMQ_PASSWORD:guest}
+    virtual-host: /
+    listener:
+      simple:
+        retry:
+          enabled: true
+          initial-interval: 1000
+          max-attempts: 3
+          multiplier: 2
+  mail:
+    host: ${SMTP_HOST:smtp.gmail.com}
+    port: ${SMTP_PORT:587}
+    username: ${SMTP_USERNAME}
+    password: ${SMTP_PASSWORD}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+          connectiontimeout: 5000
+          timeout: 5000
+          writetimeout: 5000
+
+# Eureka Configuration
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+  instance:
+    prefer-ip-address: true
+
+# Management endpoints
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: always
+
+# Employee Service URL (for internal calls to fetch employee info)
+employee-service:
+  url: ${EMPLOYEE_SERVICE_URL:http://localhost:8082}
+
+# Leave Service URL (for creating leave requests)
+leave-service:
+  url: ${LEAVE_SERVICE_URL:http://localhost:8085}
+
+# IMAP Email Reading Configuration
+email:
+  imap:
+    host: ${EMAIL_IMAP_HOST:imap.gmail.com}
+    port: ${EMAIL_IMAP_PORT:993}
+    username: ${SMTP_USERNAME}
+    password: ${SMTP_PASSWORD}
+    folder: ${EMAIL_IMAP_FOLDER:INBOX}
+  processing:
+    fixed-rate: ${EMAIL_PROCESSING_FIXED_RATE:60000} # 60 seconds (1 minute)
+
+# Gemini AI Configuration
+gemini:
+  api:
+    key: ${GEMINI_API_KEY}
+    url: ${GEMINI_API_URL:https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent}   
+
+# AI Parser Configuration
+ai: 
+  parser:
+    confidence:
+      threshold: ${AI_PARSER_CONFIDENCE_THRESHOLD:0.7} # AI confidence threshold (0.0 - 1.0)
+
+# Default Leave Type ID for AI parsed requests
+leave:
+  default:
+    leave-type-id: ${LEAVE_DEFAULT_LEAVE_TYPE_ID:1} # Default to Annual Leave (ID 1)
+
+# Logging
+logging:
+  level:
+    com.godteam: DEBUG
+    org.springframework.web: DEBUG
+    org.springframework.mail: DEBUG
+    org.springframework.amqp: DEBUG
+    org.springframework.amqp.rabbit: DEBUG

@@ -1,0 +1,40 @@
+﻿server:
+  port: 8761
+
+spring:
+  application:
+    name: service-discovery
+  profiles:
+    active: dev
+
+# Eureka Server Configuration
+eureka:
+  instance:
+    hostname: localhost
+  client:
+    # Eureka Server không cần đăng ký với chính nó
+    register-with-eureka: false
+    fetch-registry: false
+    service-url:
+      defaultZone: http://${eureka.instance.hostname}:${server.port}/eureka/
+  server:
+    # Cấu hình server
+    wait-time-in-ms-when-sync-empty: 0
+    enable-self-preservation: false
+
+# Management endpoints
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: always
+
+# Logging
+logging:
+  level:
+    com.godteam: DEBUG
+    org.springframework.cloud: DEBUG
+    com.netflix: DEBUG

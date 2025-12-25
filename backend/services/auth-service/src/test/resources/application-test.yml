@@ -1,0 +1,23 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:testdb
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: 
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: true
+  h2:
+    console:
+      enabled: true
+
+jwt:
+  secret: test-secret-key-for-jwt-token-generation-must-be-at-least-512-bits-long-for-HS512-algorithm-testing
+  expiration: 3600000  # 1 hour for testing
+  refresh-expiration: 7200000  # 2 hours for testing
+
+logging:
+  level:
+    com.godteam: DEBUG
+

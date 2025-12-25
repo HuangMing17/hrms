@@ -1,0 +1,86 @@
+# Root .gitignore for HRMS project
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+.env.*.backup
+*.env
+
+# Backup files and directories
+backups/
+**/backups/
+*.backup
+*.dump
+*.sql.backup
+
+# Application dev configs (contain sensitive data)
+**/application-dev.yml
+**/application-dev.properties
+**/*-dev.yml
+**/*-dev.properties
+
+# Target directories (Maven build output)
+**/target/
+target/
+
+# Node modules
+node_modules/
+**/node_modules/
+
+# IDE
+.idea/
+*.iml
+*.iws
+*.ipr
+.vscode/
+.settings/
+.classpath
+.project
+.factorypath
+
+# OS files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+
+# Logs
+*.log
+logs/
+**/logs/
+
+# Firebase service account keys
+firebase-service-account.json
+firebase-adminsdk-*.json
+**/firebase-service-account.json
+**/firebase-adminsdk-*.json
+
+# Uploads directory (contains user-uploaded files)
+uploads/
+**/uploads/
+
+# Database dumps
+*.sql
+*.rdb
+*.dump
+
+# RabbitMQ definitions (may contain password hashes)
+**/rabbitmq_definitions.json
+
+# Temporary files
+*.tmp
+*.temp
+*.bak
+
+# Compiled files
+*.class
+*.jar
+*.war
+*.nar
+*.ear
+*.zip
+*.tar.gz
+*.rar
+

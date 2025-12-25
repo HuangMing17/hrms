@@ -1,0 +1,266 @@
+version: '3.8'
+
+services:
+  # ============================================
+  # PostgreSQL Databases - Mỗi service có database riêng
+  # ============================================
+
+  # Auth Service Database
+  postgres-auth:
+    image: postgres:15-alpine
+    container_name: hrms-postgres-auth
+    environment:
+      POSTGRES_DB: hrms_auth_db
+      POSTGRES_USER: ${DB_USERNAME:-hrms_user}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-hrms_password}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    ports:
+      - "5441:5432"
+    volumes:
+      - postgres_auth_data:/var/lib/postgresql/data
+    networks:
+      - hrms-network
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U ${DB_USERNAME:-hrms_user} -d hrms_auth_db" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  # Employee Service Database
+  postgres-employee:
+    image: postgres:15-alpine
+    container_name: hrms-postgres-employee
+    environment:
+      POSTGRES_DB: hrms_employee_db
+      POSTGRES_USER: ${DB_USERNAME:-hrms_user}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-hrms_password}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_employee_data:/var/lib/postgresql/data
+    networks:
+      - hrms-network
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U ${DB_USERNAME:-hrms_user} -d hrms_employee_db" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  # Department Service Database
+  postgres-department:
+    image: postgres:15-alpine
+    container_name: hrms-postgres-department
+    environment:
+      POSTGRES_DB: hrms_department_db
+      POSTGRES_USER: ${DB_USERNAME:-hrms_user}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-hrms_password}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    ports:
+      - "5442:5432"
+    volumes:
+      - postgres_department_data:/var/lib/postgresql/data
+    networks:
+      - hrms-network
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U ${DB_USERNAME:-hrms_user} -d hrms_department_db" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  # Attendance Service Database
+  postgres-attendance:
+    image: postgres:15-alpine
+    container_name: hrms-postgres-attendance
+    environment:
+      POSTGRES_DB: hrms_attendance_db
+      POSTGRES_USER: ${DB_USERNAME:-hrms_user}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-hrms_password}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    ports:
+      - "5434:5432"
+    volumes:
+      - postgres_attendance_data:/var/lib/postgresql/data
+    networks:
+      - hrms-network
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U ${DB_USERNAME:-hrms_user} -d hrms_attendance_db" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  # Leave Service Database
+  postgres-leave:
+    image: postgres:15-alpine
+    container_name: hrms-postgres-leave
+    environment:
+      POSTGRES_DB: hrms_leave_db
+      POSTGRES_USER: ${DB_USERNAME:-hrms_user}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-hrms_password}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    ports:
+      - "5435:5432"
+    volumes:
+      - postgres_leave_data:/var/lib/postgresql/data
+    networks:
+      - hrms-network
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U ${DB_USERNAME:-hrms_user} -d hrms_leave_db" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  # Payroll Service Database
+  postgres-payroll:
+    image: postgres:15-alpine
+    container_name: hrms-postgres-payroll
+    environment:
+      POSTGRES_DB: hrms_payroll_db
+      POSTGRES_USER: ${DB_USERNAME:-hrms_user}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-hrms_password}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    ports:
+      - "5436:5432"
+    volumes:
+      - postgres_payroll_data:/var/lib/postgresql/data
+    networks:
+      - hrms-network
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U ${DB_USERNAME:-hrms_user} -d hrms_payroll_db" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  # Notification Service Database
+  postgres-notification:
+    image: postgres:15-alpine
+    container_name: hrms-postgres-notification
+    environment:
+      POSTGRES_DB: hrms_notification_db
+      POSTGRES_USER: ${DB_USERNAME:-hrms_user}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-hrms_password}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    ports:
+      - "5439:5432"
+    volumes:
+      - postgres_notification_data:/var/lib/postgresql/data
+    networks:
+      - hrms-network
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U ${DB_USERNAME:-hrms_user} -d hrms_notification_db" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  # Audit Service Database
+  postgres-audit:
+    image: postgres:15-alpine
+    container_name: hrms-postgres-audit
+    environment:
+      POSTGRES_DB: hrms_audit_db
+      POSTGRES_USER: ${DB_USERNAME:-hrms_user}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-hrms_password}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    ports:
+      - "5440:5432"
+    volumes:
+      - postgres_audit_data:/var/lib/postgresql/data
+    networks:
+      - hrms-network
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U ${DB_USERNAME:-hrms_user} -d hrms_audit_db" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  # ============================================
+  # Redis - Cache Layer
+  # ============================================
+  redis:
+    image: redis:7-alpine
+    container_name: hrms-redis
+    ports:
+      - "6379:6379"
+    command: >
+      sh -c " if [ -z \"$$REDIS_PASSWORD\" ]; then
+        redis-server --appendonly yes
+      else
+        redis-server --appendonly yes --requirepass \"$$REDIS_PASSWORD\"
+      fi "
+    environment:
+      - REDIS_PASSWORD=${REDIS_PASSWORD:-}
+    volumes:
+      - redis_data:/data
+    networks:
+      - hrms-network
+    healthcheck:
+      test: [ "CMD", "sh", "-c", "if [ -z \"$$REDIS_PASSWORD\" ]; then redis-cli ping; else redis-cli -a \"$$REDIS_PASSWORD\" ping; fi" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  # ============================================
+  # RabbitMQ - Message Queue
+  # ============================================
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    container_name: hrms-rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USERNAME:-guest}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-guest}
+      RABBITMQ_DEFAULT_VHOST: /
+    ports:
+      - "5672:5672" # AMQP port
+      - "15672:15672" # Management UI
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    networks:
+      - hrms-network
+    healthcheck:
+      test: [ "CMD", "rabbitmq-diagnostics", "ping" ]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+    restart: unless-stopped
+
+# ============================================
+# Networks
+# ============================================
+networks:
+  hrms-network:
+    driver: bridge
+    name: hrms-network
+
+# ============================================
+# Volumes - Persistent Data Storage
+# ============================================
+volumes:
+  postgres_auth_data:
+    name: hrms_postgres_auth_data
+  postgres_employee_data:
+    name: hrms_postgres_employee_data
+  postgres_department_data:
+    name: hrms_postgres_department_data
+  postgres_attendance_data:
+    name: hrms_postgres_attendance_data
+  postgres_leave_data:
+    name: hrms_postgres_leave_data
+  postgres_payroll_data:
+    name: hrms_postgres_payroll_data
+  postgres_notification_data:
+    name: hrms_postgres_notification_data
+  postgres_audit_data:
+    name: hrms_postgres_audit_data
+  redis_data:
+    name: hrms_redis_data
+  rabbitmq_data:
+    name: hrms_rabbitmq_data

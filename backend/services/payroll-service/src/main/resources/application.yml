@@ -1,0 +1,111 @@
+server:
+  port: 8086
+
+spring:
+  application:
+    name: payroll-service
+  profiles:
+    active: dev
+  datasource:
+    url: jdbc:postgresql://localhost:5436/hrms_payroll_db
+    username: ${DB_USERNAME:hrms_user}
+    password: ${DB_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+    show-sql: true
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USERNAME:guest}
+    password: ${RABBITMQ_PASSWORD:guest}
+    virtual-host: /
+    listener:
+      simple:
+        retry:
+          enabled: true
+          initial-interval: 1000
+          max-attempts: 3
+          multiplier: 2
+  mail:
+    host: ${MAIL_HOST:smtp.gmail.com}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME}
+    password: ${MAIL_PASSWORD}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+          connectiontimeout: 5000
+          timeout: 5000
+          writetimeout: 5000
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      timeout: 2000ms
+      lettuce:
+        pool:
+          max-active: 8
+          max-idle: 8
+          min-idle: 0
+          max-wait: -1ms
+
+# Eureka Configuration
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+  instance:
+    prefer-ip-address: true
+
+# Management endpoints
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus,caches
+  prometheus:
+    metrics:
+      export:
+        enabled: true
+  endpoint:
+    health:
+      show-details: always
+
+# JWT Configuration (must match auth-service)
+# Payroll Service chỉ cần secret để validate token, không cần generate
+jwt:
+  secret: ${JWT_SECRET}
+
+# Employee Service URL (for internal calls to fetch employee info)
+# Sử dụng direct service URL (port 8082) để gọi internal endpoint
+employee-service:
+  url: ${EMPLOYEE_SERVICE_URL:http://localhost:8082}
+
+# Attendance Service URL (for internal calls to fetch attendance summary)
+# Sử dụng direct service URL (port 8084) để gọi internal endpoint
+attendance-service:
+  url: ${ATTENDANCE_SERVICE_URL:http://localhost:8084}
+
+# Cache Configuration
+cache:
+  redis:
+    time-to-live: 3600000 # 1 hour in milliseconds
+    cache-null-values: false
+    use-key-prefix: true
+    key-prefix: "hrms:payroll:"
+
+# Logging
+logging:
+  level:
+    com.godteam: DEBUG
+    org.springframework.web: DEBUG

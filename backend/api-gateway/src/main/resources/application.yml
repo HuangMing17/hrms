@@ -1,0 +1,188 @@
+﻿server:
+  port: 8080
+
+spring:
+  application:
+    name: api-gateway
+  profiles:
+    active: dev
+  config:
+    import: optional:configserver:http://localhost:8888
+  cloud:
+    config:
+      enabled: false
+      import-check:
+        enabled: false
+    gateway:
+      routes:
+        # Authentication Service
+        - id: auth-service
+          uri: lb://AUTH-SERVICE
+          predicates:
+            - Path=/api/auth/**
+          filters:
+            - StripPrefix=1
+            
+        # Employee Service
+        - id: employee-service
+          uri: lb://employee-service
+          predicates:
+            - Path=/api/employees/**
+          filters:
+            - StripPrefix=1
+        - id: employee-files
+          uri: lb://employee-service
+          predicates:
+            - Path=/api/files/**
+          filters:
+            - StripPrefix=1
+            
+        # Department Service
+        - id: department-service
+          uri: lb://department-service
+          predicates:
+            - Path=/api/departments/**
+          filters:
+            - StripPrefix=1
+            
+        # Position Service (also in department-service)
+        - id: position-service
+          uri: lb://department-service
+          predicates:
+            - Path=/api/positions/**
+          filters:
+            - StripPrefix=1
+            
+        # Attendance Service
+        - id: attendance-service
+          uri: lb://attendance-service
+          predicates:
+            - Path=/api/attendance/**
+          filters:
+            - StripPrefix=1
+            
+        # Work Shift Service (part of attendance-service)
+        - id: work-shift-service
+          uri: lb://attendance-service
+          predicates:
+            - Path=/api/work-shifts/**
+          filters:
+            - StripPrefix=1
+            
+        # Work Schedule Service (part of attendance-service)
+        - id: work-schedule-service
+          uri: lb://attendance-service
+          predicates:
+            - Path=/api/work-schedules/**
+          filters:
+            - StripPrefix=1
+            
+        # Leave Service - Leave Requests
+        - id: leave-requests-service
+          uri: lb://leave-service
+          predicates:
+            - Path=/api/leave-requests/**
+          filters:
+            - StripPrefix=1
+            
+        # Leave Service - Leave Types
+        - id: leave-types-service
+          uri: lb://leave-service
+          predicates:
+            - Path=/api/leave-types/**
+          filters:
+            - StripPrefix=1
+            
+        # Payroll Service
+        - id: payroll-service
+          uri: lb://payroll-service
+          predicates:
+            - Path=/api/payrolls/**
+          filters:
+            - StripPrefix=1
+            
+        # Salary Service (part of payroll-service)
+        - id: salary-service
+          uri: lb://payroll-service
+          predicates:
+            - Path=/api/salaries/**
+          filters:
+            - StripPrefix=1
+            
+        # Allowance Service (part of payroll-service)
+        - id: allowance-service
+          uri: lb://payroll-service
+          predicates:
+            - Path=/api/allowances/**
+          filters:
+            - StripPrefix=1
+            
+        # Employee Allowance Service (part of payroll-service)
+        - id: employee-allowance-service
+          uri: lb://payroll-service
+          predicates:
+            - Path=/api/employee-allowances/**
+          filters:
+            - StripPrefix=1
+            
+        # Notification Service - Notifications
+        - id: notification-service
+          uri: lb://notification-service
+          predicates:
+            - Path=/api/notifications/**
+          filters:
+            - StripPrefix=1
+
+        # Notification Service - AI Reports
+        - id: ai-report-service
+          uri: lb://notification-service
+          predicates:
+            - Path=/api/ai-reports/**
+          filters:
+            - StripPrefix=1
+            
+        # Audit Service
+        - id: audit-service
+          uri: lb://audit-service
+          predicates:
+            - Path=/api/audit-logs/**
+          filters:
+            - StripPrefix=1
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowedOriginPatterns:
+              - "http://localhost:3000"  # frontend dev (port 3000)
+              - "http://localhost:3001"  # frontend dev (port 3001)
+            allowedMethods:
+              - GET
+              - POST
+              - PUT
+              - DELETE
+              - OPTIONS
+            allowedHeaders: "*"
+            allowCredentials: true
+
+# Eureka Configuration
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+  instance:
+    prefer-ip-address: true
+
+# Management endpoints
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus,gateway
+  endpoint:
+    health:
+      show-details: always
+
+# Logging
+logging:
+  level:
+    com.godteam: DEBUG
+    org.springframework.cloud.gateway: DEBUG

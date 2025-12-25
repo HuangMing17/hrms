@@ -1,0 +1,149 @@
+server:
+  port: 8082
+
+spring:
+  application:
+    name: employee-service
+  profiles:
+    active: dev
+  # Disable JMX completely để tránh conflict khi chạy nhiều services trong IDE
+  jmx:
+    enabled: false
+  datasource:
+    url: jdbc:postgresql://localhost:5433/hrms_employee_db
+    username: ${DB_USERNAME:hrms_user}
+    password: ${DB_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+    show-sql: true
+  data:
+    jpa:
+      repositories:
+        enabled: true
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      timeout: 2000ms
+      lettuce:
+        pool:
+          max-active: 8
+          max-idle: 8
+          min-idle: 0
+          max-wait: -1ms
+  mail:
+    host: ${MAIL_HOST:smtp.gmail.com}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME}
+    password: ${MAIL_PASSWORD}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+          connectiontimeout: 5000
+          timeout: 5000
+          writetimeout: 5000
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USERNAME:guest}
+    password: ${RABBITMQ_PASSWORD:guest}
+    virtual-host: /
+    listener:
+      simple:
+        retry:
+          enabled: true
+          initial-interval: 1000
+          max-attempts: 3
+          multiplier: 2
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: ${SPRING_MULTIPART_MAX_FILE_SIZE:10485760} # 10MB default
+      max-request-size: ${SPRING_MULTIPART_MAX_REQUEST_SIZE:10485760} # 10MB default
+      file-size-threshold: 0
+
+# Cache Configuration
+cache:
+  redis:
+    time-to-live: 3600000 # 1 hour in milliseconds
+    cache-null-values: false
+    use-key-prefix: true
+    key-prefix: "hrms:employee:"
+
+# Eureka Configuration
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+  instance:
+    prefer-ip-address: true
+
+# Management endpoints
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus,caches
+  prometheus:
+    metrics:
+      export:
+        enabled: true
+  endpoint:
+    health:
+      show-details: always
+  # Disable JMX để tránh conflict khi chạy nhiều services trong IDE
+  jmx:
+    enabled: false
+
+# JWT Configuration (must match auth-service)
+jwt:
+  secret: ${JWT_SECRET}
+  expiration: ${JWT_EXPIRATION:86400000} # 24 hours in milliseconds
+
+# Auth Service URL (for internal calls)
+auth-service:
+  url: ${AUTH_SERVICE_URL:http://localhost:8081}
+
+# Department Service URL (for internal calls to sync denormalized data)
+department-service:
+  url: ${DEPARTMENT_SERVICE_URL:http://localhost:8083}
+
+# Payroll Service URL (for internal calls to auto-create salary)
+payroll-service:
+  url: ${PAYROLL_SERVICE_URL:http://localhost:8086}
+
+# Audit Service URL (for internal calls to create audit logs)
+audit-service:
+  url: ${AUDIT_SERVICE_URL:http://localhost:8090}
+
+# Frontend URL (for password reset links)
+app:
+  frontend-url: ${FRONTEND_URL:http://localhost:3000}
+
+# File storage configuration
+file:
+  upload-dir: ${FILE_UPLOAD_DIR:D:/Đồ Án Chuyên Ngành/uploads}
+  avatar-dir: ${FILE_AVATAR_DIR:avatars}
+  document-dir: ${FILE_DOCUMENT_DIR:documents}
+  max-cv-size: ${FILE_MAX_CV_SIZE:10485760} # 10MB default
+
+# Gemini AI Configuration (for CV parsing)
+gemini:
+  api:
+    key: ${GEMINI_API_KEY:}
+    url: ${GEMINI_API_URL:https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-exp:generateContent}
+
+# Logging
+logging:
+  level:
+    com.godteam: DEBUG
+    org.springframework.web: DEBUG
